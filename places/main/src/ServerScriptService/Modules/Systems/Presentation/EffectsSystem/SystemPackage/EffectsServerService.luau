@@ -12,4 +12,11 @@ function Module:Play(effectId: string, cframe: CFrame)
 	EffectsNetwork.Play:FireAllClients(effectId, cframe)
 end
 
+--[[
+	Draws a bullet's path for every player, unreliably like other effects.
+]]
+function Module:PlayTracer(origin: Vector3, target: Vector3)
+	EffectsNetwork.Tracer:FireAllClients(origin, target)
+end
+
 return Module

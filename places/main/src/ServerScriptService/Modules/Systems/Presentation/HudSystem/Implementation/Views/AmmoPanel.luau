@@ -21,15 +21,20 @@ export type Props = {
 	IsTouchLayout: () -> boolean,
 }
 
--- On touch, the panel sits just below the status panel in the top right.
-const TOUCH_TOP = 160
+-- On touch, the panel sits just below the status panel in the top right,
+-- short enough to end above the jump button on a phone.
+const TOUCH_TOP = 184
+const DESKTOP_SIZE = UDim2.fromOffset(240, 80)
+const TOUCH_SIZE = UDim2.fromOffset(220, 58)
 
 local Module = {}
 
 local function weaponPanel(weapon: () -> WeaponView, isTouchLayout: () -> boolean): Frame
 	return Widgets.panel({
 		Name = "AmmoPanel",
-		Size = UDim2.fromOffset(240, 80),
+		Size = function()
+			return if isTouchLayout() then TOUCH_SIZE else DESKTOP_SIZE
+		end,
 		Position = function()
 			return if isTouchLayout()
 				then UDim2.new(1, -Theme.ScreenMargin, 0, TOUCH_TOP)
@@ -43,8 +48,12 @@ local function weaponPanel(weapon: () -> WeaponView, isTouchLayout: () -> boolea
 				Text = function()
 					return weapon().Name
 				end,
-				TextSize = 18,
-				Size = UDim2.new(1, 0, 0, 22),
+				TextSize = function()
+					return if isTouchLayout() then 14 else 18
+				end,
+				Size = function()
+					return UDim2.new(1, 0, 0, if isTouchLayout() then 14 else 22)
+				end,
 				Color = Theme.MutedText,
 				Alignment = Enum.TextXAlignment.Right,
 			}),
@@ -55,9 +64,15 @@ local function weaponPanel(weapon: () -> WeaponView, isTouchLayout: () -> boolea
 						then "Reloading"
 						else `{current.Ammo} / {current.MagazineSize}`
 				end,
-				TextSize = 30,
-				Size = UDim2.new(1, 0, 0, 32),
-				Position = UDim2.fromOffset(0, 24),
+				TextSize = function()
+					return if isTouchLayout() then 22 else 30
+				end,
+				Size = function()
+					return UDim2.new(1, 0, 0, if isTouchLayout() then 20 else 32)
+				end,
+				Position = function()
+					return UDim2.fromOffset(0, if isTouchLayout() then 14 else 24)
+				end,
 				Color = function()
 					local current = weapon()
 					return if current.IsReloading or current.Ammo == 0

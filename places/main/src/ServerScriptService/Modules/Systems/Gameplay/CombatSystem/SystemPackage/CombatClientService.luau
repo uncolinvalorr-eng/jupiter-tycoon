@@ -12,6 +12,8 @@ const AIM_DISTANCE = 1000
 const RELOAD_ACTION = "Reload"
 
 export type Effects = {
+	-- Once per shot, at the gun.
+	Fired: (origin: Vector3) -> (),
 	Tracer: (origin: Vector3, target: Vector3) -> (),
 	Hit: (position: Vector3) -> (),
 }
@@ -19,8 +21,9 @@ export type Effects = {
 local Module = setmetatable({}, CombatSharedService)
 
 local effects: Effects = {
-	Tracer = function() end,
-	Hit = function() end,
+	Fired = function(_origin) end,
+	Tracer = function(_origin, _target) end,
+	Hit = function(_position) end,
 }
 local equippedTool: Tool? = nil
 local boundTools: { [Tool]: true? } = {}
@@ -71,6 +74,7 @@ local function getMuzzle(character: Model?): Vector3?
 end
 
 local function drawShot(origin: Vector3, endPoints: { Vector3 }, hitPoints: { Vector3 })
+	effects.Fired(origin)
 	for _, endPoint in endPoints do
 		effects.Tracer(origin, endPoint)
 	end
@@ -111,7 +115,9 @@ end
 local function tryFire()
 	local tool = equippedTool
 	local weaponId = if tool then CombatSharedService:GetWeaponId(tool) else nil
-	local config = if weaponId then CombatSharedService:GetWeapon(weaponId) else nil
+	local config = if weaponId
+		then CombatSharedService:GetEffectiveWeapon(Players.LocalPlayer, weaponId)
+		else nil
 	if not tool or not config then
 		return
 	end

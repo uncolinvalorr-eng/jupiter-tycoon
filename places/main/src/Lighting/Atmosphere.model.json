@@ -1,0 +1,11 @@
+{
+  "className": "Atmosphere",
+  "properties": {
+    "Density": 0.3,
+    "Offset": 0.15,
+    "Color": { "Color3": [0.86, 0.62, 0.42] },
+    "Decay": { "Color3": [0.62, 0.32, 0.2] },
+    "Glare": 0.3,
+    "Haze": 5
+  }
+}

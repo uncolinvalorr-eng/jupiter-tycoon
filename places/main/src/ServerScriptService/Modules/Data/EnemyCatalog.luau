@@ -10,6 +10,8 @@ export type EnemyInfo = {
 	AttackRange: number, -- studs from a player or the core's surface
 	-- Studs within which it hunts the nearest player instead of heading for the core.
 	AggroRange: number,
+	-- XP the player who lands the killing blow earns.
+	Xp: number,
 	-- Only the placeholder model reads these two; a model in Content/Enemies keeps its own look.
 	Scale: number,
 	Color: Color3,
@@ -28,6 +30,7 @@ Module.Enemies = {
 		AttackInterval = 1.5,
 		AttackRange = 5,
 		AggroRange = 90,
+		Xp = 10,
 		Scale = 1,
 		Color = Color3.fromRGB(150, 80, 200),
 	},
@@ -40,6 +43,7 @@ Module.Enemies = {
 		AttackInterval = 1,
 		AttackRange = 4.5,
 		AggroRange = 160,
+		Xp = 8,
 		Scale = 0.8,
 		Color = Color3.fromRGB(240, 120, 60),
 	},
@@ -52,6 +56,7 @@ Module.Enemies = {
 		AttackInterval = 2,
 		AttackRange = 7,
 		AggroRange = 60,
+		Xp = 30,
 		Scale = 1.5,
 		Color = Color3.fromRGB(120, 60, 50),
 	},
@@ -64,6 +69,7 @@ Module.Enemies = {
 		AttackInterval = 2,
 		AttackRange = 9,
 		AggroRange = 80,
+		Xp = 150,
 		Scale = 2.2,
 		Color = Color3.fromRGB(200, 40, 120),
 	},
@@ -76,6 +82,7 @@ Module.Enemies = {
 		AttackInterval = 2.5,
 		AttackRange = 12,
 		AggroRange = 50,
+		Xp = 400,
 		Scale = 3.2,
 		Color = Color3.fromRGB(230, 170, 90),
 	},

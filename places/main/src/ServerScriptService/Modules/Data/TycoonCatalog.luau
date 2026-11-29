@@ -31,7 +31,7 @@ export type Item = DropperItem | UpgraderItem
 local Module = {}
 
 -- Studs per second that drops ride the conveyor. Only changes how long a drop takes to pay.
-Module.ConveyorSpeed = 16
+Module.ConveyorSpeed = 24
 
 -- An item's Id names its spot in the map (Tycoon/Items/<Id>), its button spot
 -- (Tycoon/Buttons/<Id>), and its model in Content. The Miner's droppers pay the

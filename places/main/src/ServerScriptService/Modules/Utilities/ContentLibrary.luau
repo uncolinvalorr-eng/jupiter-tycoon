@@ -3,9 +3,28 @@
 const ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 -- Each is a folder under ReplicatedStorage.Content (places/main/content in the repo).
-export type Category = "Enemies" | "Weapons" | "Droppers" | "Upgraders" | "Drops" | "VFX"
+export type Category =
+	"Enemies"
+	| "Weapons"
+	| "Droppers"
+	| "Upgraders"
+	| "Drops"
+	| "VFX"
+	| "Sounds"
+	| "Music"
+	| "Avatars"
+	| "Abilities"
 
 local Module = {}
+
+--[[
+	Returns the folder ReplicatedStorage.Content.<category>, or nil when the
+	game has none.
+]]
+function Module.getFolder(category: Category): Instance?
+	local content = ReplicatedStorage:FindFirstChild("Content")
+	return if content then content:FindFirstChild(category) else nil
+end
 
 --[[
 	Returns the first asset in ReplicatedStorage.Content.<category> named by
@@ -14,8 +33,7 @@ local Module = {}
 	the game runs before any art exists.
 ]]
 function Module.find(category: Category, names: { string }): Instance?
-	local content = ReplicatedStorage:FindFirstChild("Content")
-	local folder = if content then content:FindFirstChild(category) else nil
+	local folder = Module.getFolder(category)
 	if not folder then
 		return nil
 	end

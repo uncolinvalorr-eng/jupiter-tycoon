@@ -7,11 +7,17 @@ const Vide = require("@game/ReplicatedStorage/Packages/vide")
 
 const source = Vide.source
 
+const AbilitySharedService = require(
+	"@game/ServerScriptService/Modules/Systems/Gameplay/AbilitySystem/SystemPackage/AbilitySharedService"
+)
 const ClassSharedService = require(
 	"@game/ServerScriptService/Modules/Systems/Gameplay/ClassSystem/SystemPackage/ClassSharedService"
 )
 const CombatSharedService = require(
 	"@game/ServerScriptService/Modules/Systems/Gameplay/CombatSystem/SystemPackage/CombatSharedService"
+)
+const LevelSharedService = require(
+	"@game/ServerScriptService/Modules/Systems/Progression/LevelSystem/SystemPackage/LevelSharedService"
 )
 const WalletSharedService = require(
 	"@game/ServerScriptService/Modules/Systems/Economy/WalletSystem/SystemPackage/WalletSharedService"
@@ -45,6 +51,14 @@ Module.Boss = source("None")
 Module.HasWon = source(false)
 Module.ServerTime = source(0)
 Module.Weapon = source(nil :: WeaponView?)
+Module.Level = source(1)
+Module.Xp = source(0)
+Module.XpToNext = source(0)
+Module.SkillPoints = source(0)
+-- Ranks spent in each skill, keyed by skill id.
+Module.SkillRanks = source({} :: { [string]: number })
+-- The server time the player's ability is ready again.
+Module.AbilityReadyAt = source(0)
 
 local function refreshOwners()
 	local owners: { [string]: string } = {}
@@ -67,6 +81,12 @@ local function refreshLocalPlayer()
 	Module.Cash(WalletSharedService:GetCash(player))
 	Module.ClassName(ClassSharedService:GetClass(player))
 	Module.Duties(ClassSharedService:GetDuties(player))
+	Module.Level(LevelSharedService:GetLevel(player))
+	Module.Xp(LevelSharedService:GetXp(player))
+	Module.XpToNext(LevelSharedService:GetXpToNext(player))
+	Module.SkillPoints(LevelSharedService:GetPoints(player))
+	Module.SkillRanks(LevelSharedService:GetAllocations(player))
+	Module.AbilityReadyAt(AbilitySharedService:GetReadyAt(player))
 end
 
 local function refreshWave()
@@ -91,13 +111,17 @@ local function watchTool(tool: Tool?)
 	watchedTool = tool
 
 	local weaponId = if tool then CombatSharedService:GetWeaponId(tool) else nil
-	local config = if weaponId then CombatSharedService:GetWeapon(weaponId) else nil
-	if not tool or not config then
+	if not tool or not weaponId or not CombatSharedService:GetWeapon(weaponId) then
 		Module.Weapon(nil)
 		return
 	end
 
 	local function refresh()
+		-- Skills can grow the magazine, so its size is read fresh each time.
+		local config = CombatSharedService:GetEffectiveWeapon(Players.LocalPlayer, weaponId)
+		if not config then
+			return
+		end
 		local ammo = tool:GetAttribute(CombatSharedService.AmmoAttribute)
 		Module.Weapon({
 			Name = config.DisplayName,

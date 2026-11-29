@@ -1,0 +1,9 @@
+{
+  "className": "Sky",
+  "properties": {
+    "CelestialBodiesShown": true,
+    "StarCount": 2500,
+    "SunAngularSize": 7,
+    "MoonAngularSize": 0
+  }
+}

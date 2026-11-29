@@ -115,7 +115,7 @@ end
 	backpack. The loadout lasts through respawns until ClearWeapons.
 ]]
 function Module:GiveWeapon(player: Player, weaponId: string)
-	local config = CombatSharedService:GetWeapon(weaponId)
+	local config = CombatSharedService:GetEffectiveWeapon(player, weaponId)
 	if not config then
 		error(`No weapon config for "{weaponId}"`)
 	end
@@ -194,7 +194,9 @@ local function getEquipped(player: Player): (string?, WeaponState?, WeaponConfig
 	if not weaponId then
 		return nil, nil, nil
 	end
-	return weaponId, loadout.States[weaponId], CombatSharedService:GetWeapon(weaponId)
+	return weaponId,
+		loadout.States[weaponId],
+		CombatSharedService:GetEffectiveWeapon(player, weaponId)
 end
 
 local function spreadDirection(direction: Vector3, spreadDegrees: number): Vector3

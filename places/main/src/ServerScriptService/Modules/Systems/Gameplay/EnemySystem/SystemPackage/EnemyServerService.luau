@@ -248,6 +248,29 @@ function Module:Damage(model: Model, amount: number, attacker: Player?)
 	enemy.Humanoid:TakeDamage(amount)
 end
 
+--[[
+	Every living enemy whose root is within the radius of the position,
+	nearest first.
+]]
+function Module:GetEnemiesInRadius(position: Vector3, radius: number): { Model }
+	local found: { { Model: Model, Distance: number } } = {}
+	for model, enemy in enemies do
+		local distance = (enemy.Root.Position - position).Magnitude
+		if distance <= radius and enemy.Humanoid.Health > 0 then
+			table.insert(found, { Model = model, Distance = distance })
+		end
+	end
+	table.sort(found, function(a, b)
+		return a.Distance < b.Distance
+	end)
+
+	local models: { Model } = {}
+	for _, entry in found do
+		table.insert(models, entry.Model)
+	end
+	return models
+end
+
 function Module:GetCount(): number
 	local count = 0
 	for _ in enemies do

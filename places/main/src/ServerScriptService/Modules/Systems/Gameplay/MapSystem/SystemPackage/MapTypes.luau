@@ -10,12 +10,23 @@ export type TycoonSpots = {
 	Buttons: { [string]: BasePart },
 }
 
+export type BuildingSpots = {
+	-- A box covering the inside of the building.
+	Interior: BasePart,
+	-- Where players inside are moved when the building locks.
+	Exit: BasePart,
+	-- Parts that block the doorways while the building is locked. Authored closed.
+	Doors: { BasePart },
+}
+
 export type LoadedMap = {
 	Model: Model,
 	Core: BasePart,
 	-- The area enemies come out of.
 	Rift: BasePart,
 	Tycoon: TycoonSpots,
+	-- The tycoon's building, which locks during waves. Nil when the map has none.
+	Building: BuildingSpots?,
 }
 
 return {}

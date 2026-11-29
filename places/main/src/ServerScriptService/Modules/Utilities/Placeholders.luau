@@ -139,7 +139,6 @@ function Module.dropper(color: Color3, tier: number): Model
 	dropPoint.Position = Vector3.new(0, height / 2 + 1.5, 0)
 	dropPoint.Parent = base
 
-	model.PrimaryPart = base
 	model.WorldPivot = CFrame.new(0, 0, 0)
 	return model
 end
@@ -189,8 +188,69 @@ function Module.upgrader(color: Color3, width: number): Model
 	field.CanQuery = false
 	field.Parent = model
 
-	model.PrimaryPart = beam
 	model.WorldPivot = CFrame.new(0, 0, 0)
+	return model
+end
+
+--[[
+	A sentry turret with its pivot at the bottom center, facing -Z, and a
+	Muzzle attachment at the end of its barrel.
+]]
+function Module.turret(color: Color3): Model
+	local model = Instance.new("Model")
+	model.Name = "SentryTurret"
+	local metal = Color3.fromRGB(58, 58, 66)
+
+	local base = makePart({
+		Name = "Base",
+		Size = Vector3.new(2.4, 3, 3),
+		CFrame = CFrame.new(0, 1.2, 0) * CFrame.Angles(0, 0, math.rad(90)),
+		Color = metal,
+		Material = Enum.Material.Metal,
+		Shape = Enum.PartType.Cylinder,
+	})
+	base.Parent = model
+
+	local head = makePart({
+		Name = "Head",
+		Size = Vector3.new(2, 1.3, 2.2),
+		CFrame = CFrame.new(0, 3, 0),
+		Color = color,
+		Material = Enum.Material.SmoothPlastic,
+	})
+	head.Parent = model
+
+	local barrel = makePart({
+		Name = "Barrel",
+		Size = Vector3.new(0.35, 0.35, 2.2),
+		CFrame = CFrame.new(0, 3, -1.9),
+		Color = metal,
+		Material = Enum.Material.Metal,
+	})
+	barrel.Parent = model
+
+	local lens = makePart({
+		Name = "Eye",
+		Size = Vector3.new(0.6, 0.3, 0.1),
+		CFrame = CFrame.new(0, 3.3, -1.12),
+		Color = Color3.fromRGB(110, 230, 255),
+		Material = Enum.Material.Neon,
+	})
+	lens.Parent = model
+
+	local muzzle = Instance.new("Attachment")
+	muzzle.Name = "Muzzle"
+	muzzle.Position = Vector3.new(0, 0, -1.1)
+	muzzle.Parent = barrel
+
+	for _, descendant in model:GetDescendants() do
+		if descendant:IsA("BasePart") then
+			descendant.Anchored = true
+			descendant.CanCollide = false
+			descendant.CanQuery = false
+		end
+	end
+	model.WorldPivot = CFrame.identity
 	return model
 end
 

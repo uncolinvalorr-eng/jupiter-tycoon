@@ -14,6 +14,10 @@ type StoryProps = {
 		HasClass: () -> boolean,
 		-- Extra duties dealt from empty classes, 0 to 3.
 		ExtraDuties: () -> number,
+		Level: () -> number,
+		Xp: () -> number,
+		-- 0 shows the max-level bar.
+		XpToNext: () -> number,
 		IsTouchLayout: () -> boolean,
 	},
 }
@@ -38,17 +42,23 @@ local function story(props: StoryProps)
 				+ math.clamp(math.floor(controls.ExtraDuties()), 0, #ClassCatalog.Order - 1)
 			return table.move(ClassCatalog.Order, 1, count, 1, {})
 		end,
+		Level = controls.Level,
+		Xp = controls.Xp,
+		XpToNext = controls.XpToNext,
 		IsTouchLayout = controls.IsTouchLayout,
 	})
 end
 
 return {
-	summary = "Cash, class, and duties. Desktop puts it bottom left, touch puts it top left.",
+	summary = "Cash, class, duties, and level. Desktop puts it bottom left, touch puts it top right.",
 	vide = Vide,
 	controls = {
 		Cash = 12500,
 		HasClass = true,
 		ExtraDuties = 2,
+		Level = 7,
+		Xp = 140,
+		XpToNext = 266,
 		IsTouchLayout = false,
 	},
 	story = story,

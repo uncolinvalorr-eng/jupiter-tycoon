@@ -3,6 +3,9 @@
 const ClassServerService = require(
 	"@game/ServerScriptService/Modules/Systems/Gameplay/ClassSystem/SystemPackage/ClassServerService"
 )
+const LevelSharedService = require(
+	"@game/ServerScriptService/Modules/Systems/Progression/LevelSystem/SystemPackage/LevelSharedService"
+)
 const WalletServerService = require(
 	"@game/ServerScriptService/Modules/Systems/Economy/WalletSystem/SystemPackage/WalletServerService"
 )
@@ -10,7 +13,8 @@ const WalletServerService = require(
 const TycoonServerService = require("../SystemPackage/TycoonServerService")
 
 -- Each tycoon item belongs to a duty: whoever holds that duty buys it from
--- their own wallet, and its dropper pays into that wallet.
+-- their own wallet, and its dropper pays into that wallet, raised by their
+-- Income skills.
 
 local Module = {}
 
@@ -23,7 +27,8 @@ function Module:Init()
 			return WalletServerService:TrySpend(player, amount)
 		end,
 		Credit = function(player, amount)
-			WalletServerService:Add(player, amount)
+			local boosted = amount * (1 + LevelSharedService:GetBonus(player, "Income"))
+			WalletServerService:Add(player, math.round(boosted))
 		end,
 	})
 end
