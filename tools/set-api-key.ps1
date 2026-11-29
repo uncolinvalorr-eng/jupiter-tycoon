@@ -29,6 +29,12 @@ if ($key.Length -eq 0) {
 if ($key -match "\s") {
 	throw "The key contains spaces or line breaks. Copy it again from the Creator Dashboard."
 }
+# In this hidden prompt, Ctrl+V can type an invisible control character
+# instead of pasting, which CI later rejects. A key is printable ASCII only.
+if ($key -match "[^\x21-\x7E]") {
+	throw "That isn't a key: it has invisible characters in it, so the paste most likely didn't go through. Run this again and paste with a right-click instead of Ctrl+V."
+}
+Write-Host "Read a key of $($key.Length) characters. Roblox API keys are a few hundred characters long."
 
 # Piping a string to a program in Windows PowerShell adds a line break, which
 # gh would store as part of the secret. A file written without one avoids that.
