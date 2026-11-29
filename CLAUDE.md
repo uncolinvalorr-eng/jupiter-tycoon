@@ -7,8 +7,9 @@ game has one, `places/main`. pesde installs packages from `pesde.toml` into `rob
 `ServerScriptService.Tests.Packages`. The Module Loader runs every system: the two `Start` scripts
 turn on its tag discovery and start it, the `LOAD_MODULE` tag on `Modules/Systems` marks what it
 loads, and `Systems/Gameplay/WaveSystem` shows the layout a system follows. Tuning numbers live in
-`Modules/Data`. Art is looked up by name in `places/main/content` and maps in `places/main/maps`;
-each folder's README lists the names and markers.
+`Modules/Data`. Art is looked up by name in `places/main/content`. The main map is
+`places/main/map/Map.rbxm`, mounted at `Workspace.Map` so it's edited in Studio, and extra maps go
+in `places/main/maps`; `maps/README.md` covers both and the markers a map needs.
 
 The `roblox-dev` plugin's skills hold this project's conventions: Luau style, comments,
 architecture, Rojo, testing, performance, and UI. Load the matching skill before the first edit.

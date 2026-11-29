@@ -2,6 +2,7 @@
 
 const MapTypes = require("./MapTypes")
 
+type BuildingSpots = MapTypes.BuildingSpots
 type LoadedMap = MapTypes.LoadedMap
 type TycoonSpots = MapTypes.TycoonSpots
 
@@ -67,37 +68,106 @@ local function readTycoon(model: Model, problems: { string }): TycoonSpots?
 	}
 end
 
+-- The building is optional, but once a map has one it needs all of its parts.
+local function readBuilding(model: Model, problems: { string }): BuildingSpots?
+	local building = model:FindFirstChild("Building")
+	if not building then
+		return nil
+	end
+
+	local interior = findPart(building, "Interior", problems)
+	local exit = findPart(building, "Exit", problems)
+	local doors: { BasePart } = {}
+	local doorsFolder = building:FindFirstChild("Doors")
+	if doorsFolder then
+		for _, child in doorsFolder:GetChildren() do
+			if child:IsA("BasePart") then
+				table.insert(doors, child)
+			end
+		end
+	end
+	if #doors == 0 then
+		table.insert(problems, `{building:GetFullName()}.Doors needs at least one door part`)
+	end
+	if not interior or not exit or #doors == 0 then
+		return nil
+	end
+
+	hideMarker(interior)
+	hideMarker(exit)
+	return {
+		Interior = interior,
+		Exit = exit,
+		Doors = doors,
+	}
+end
+
+-- Terrain can't live in a Model, so a map carries its hills as a
+-- TerrainRegion named "Terrain", with the voxel corner to paste it at in its
+-- "Corner" attribute.
+local function pasteTerrain(model: Model)
+	local region = model:FindFirstChild("Terrain")
+	if not region or not region:IsA("TerrainRegion") then
+		return
+	end
+	local corner = region:GetAttribute("Corner")
+	if typeof(corner) ~= "Vector3" then
+		warn(`{region:GetFullName()} needs a Vector3 "Corner" attribute to know where to paste`)
+		return
+	end
+	workspace.Terrain:PasteRegion(region, Vector3int16.new(corner.X, corner.Y, corner.Z), true)
+end
+
+local function readMap(model: Model): LoadedMap
+	local problems: { string } = {}
+	local core = findPart(model, "Core", problems)
+	local rift = findPart(model, "Rift", problems)
+	local tycoon = readTycoon(model, problems)
+	local building = readBuilding(model, problems)
+	if not core or not rift or not tycoon or #problems > 0 then
+		error(`Map "{model.Name}" is missing markers:\n{table.concat(problems, "\n")}`)
+	end
+
+	pasteTerrain(model)
+	return {
+		Model = model,
+		Core = core,
+		Rift = rift,
+		Tycoon = tycoon,
+		Building = building,
+	}
+end
+
 --[[
-	Clones a map template under the parent, named "Map", and reads its
-	markers. Errors listing every missing marker at once, so a builder can
-	fix them all in one pass.
+	Plays a map that's already in the world, such as the Workspace.Map a
+	builder edits in Studio, reading its markers in place. Errors listing
+	every missing marker at once, so a builder can fix them all in one pass.
+]]
+function Module:Use(model: Model): LoadedMap
+	assert(loadedMap == nil, "A map is already loaded")
+	local map = readMap(model)
+	loadedMap = map
+	return map
+end
+
+--[[
+	Clones a map template under the parent, named "Map", and plays it as Use
+	does.
 ]]
 function Module:Load(template: Model, parent: Instance): LoadedMap
 	assert(loadedMap == nil, "A map is already loaded")
 
 	local model = template:Clone()
-	local problems: { string } = {}
-
-	local core = findPart(model, "Core", problems)
-	local rift = findPart(model, "Rift", problems)
-	local tycoon = readTycoon(model, problems)
-
-	if not core or not rift or not tycoon or #problems > 0 then
+	local ok, result = pcall(readMap, model)
+	if not ok then
 		model:Destroy()
-		error(`Map "{template.Name}" is missing markers:\n{table.concat(problems, "\n")}`)
+		error(result, 0)
 	end
 
 	model.Name = "Map"
 	model.Parent = parent
-
-	local map: LoadedMap = {
-		Model = model,
-		Core = core,
-		Rift = rift,
-		Tycoon = tycoon,
-	}
-	loadedMap = map
-	return map
+	loadedMap = result
+	return result
 end
 
 function Module:GetMap(): LoadedMap

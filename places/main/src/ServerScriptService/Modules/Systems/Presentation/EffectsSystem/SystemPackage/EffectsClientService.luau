@@ -2,6 +2,8 @@
 
 const TweenService = game:GetService("TweenService")
 
+const Signal = require("@game/ServerScriptService/Modules/Utilities/Signal")
+
 const EffectsNetwork = require("./EffectsNetwork")
 
 const DEFAULT_LIFETIME = 2
@@ -10,6 +12,10 @@ const TRACER_COLOR = Color3.fromRGB(255, 230, 150)
 const TRACER_EFFECT_ID = "Tracer"
 
 local Module = {}
+
+-- Fires with the effect id and where it plays, whether or not the effect has a
+-- template, so other systems (sounds) can follow along.
+Module.Played = Signal.new() :: Signal.Signal<string, CFrame>
 
 local findTemplate: (effectId: string) -> Instance? = function(_effectId)
 	return nil
@@ -62,6 +68,7 @@ end
 	effect has no template.
 ]]
 function Module:Play(effectId: string, cframe: CFrame)
+	Module.Played:Fire(effectId, cframe)
 	local template = findTemplate(effectId)
 	if not template then
 		return
@@ -140,6 +147,9 @@ end
 function Module:Init()
 	EffectsNetwork.Play.OnClientEvent:Connect(function(effectId: string, cframe: CFrame)
 		Module:Play(effectId, cframe)
+	end)
+	EffectsNetwork.Tracer.OnClientEvent:Connect(function(origin: Vector3, target: Vector3)
+		Module:PlayTracer(origin, target)
 	end)
 end
 

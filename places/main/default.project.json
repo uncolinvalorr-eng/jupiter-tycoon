@@ -2,6 +2,20 @@
   "name": "jupiter-tycoon",
   "tree": {
     "$className": "DataModel",
+    "Lighting": {
+      "$className": "Lighting",
+      "$path": "src/Lighting",
+      "$properties": {
+        "Ambient": { "Color3": [0.36, 0.27, 0.22] },
+        "OutdoorAmbient": { "Color3": [0.62, 0.46, 0.36] },
+        "Brightness": 2.2,
+        "ClockTime": 15.5,
+        "GeographicLatitude": 20,
+        "ColorShift_Top": { "Color3": [1, 0.82, 0.62] },
+        "EnvironmentDiffuseScale": 0.6,
+        "EnvironmentSpecularScale": 0.6
+      }
+    },
     "ReplicatedStorage": {
       "$className": "ReplicatedStorage",
       "Packages": {
@@ -23,8 +37,26 @@
         "$ignoreUnknownInstances": true
       }
     },
+    "SoundService": {
+      "$className": "SoundService",
+      "Music": {
+        "$className": "SoundGroup",
+        "$properties": {
+          "Volume": 0.4
+        }
+      },
+      "Effects": {
+        "$className": "SoundGroup",
+        "$properties": {
+          "Volume": 0.6
+        }
+      }
+    },
     "StarterPlayer": {
       "$className": "StarterPlayer",
+      "$properties": {
+        "LoadCharacterAppearance": false
+      },
       "StarterPlayerScripts": {
         "$className": "StarterPlayerScripts",
         "$path": "src/StarterPlayer/StarterPlayerScripts"
@@ -36,7 +68,10 @@
         "SignalBehavior": "Deferred"
       },
       "$path": "src/Workspace",
-      "$ignoreUnknownInstances": true
+      "$ignoreUnknownInstances": true,
+      "Map": {
+        "$path": "map/Map.rbxm"
+      }
     }
   }
 }

@@ -10,6 +10,9 @@ local Module = {}
 
 function Module:Init()
 	CombatClientService:SetEffects({
+		Fired = function(origin)
+			EffectsClientService:Play("Shoot", CFrame.new(origin))
+		end,
 		Tracer = function(origin, target)
 			EffectsClientService:PlayTracer(origin, target)
 		end,

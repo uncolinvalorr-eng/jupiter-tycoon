@@ -4,10 +4,17 @@ const Players = game:GetService("Players")
 
 const ClassCatalog = require("@game/ServerScriptService/Modules/Data/ClassCatalog")
 
+const LevelServerService = require(
+	"@game/ServerScriptService/Modules/Systems/Progression/LevelSystem/SystemPackage/LevelServerService"
+)
+const LevelSharedService = require(
+	"@game/ServerScriptService/Modules/Systems/Progression/LevelSystem/SystemPackage/LevelSharedService"
+)
+
 const ClassServerService = require("../SystemPackage/ClassServerService")
 const ClassSharedService = require("../SystemPackage/ClassSharedService")
 
--- Gives each character its class's health and speed.
+-- Gives each character its class's health and speed, raised by the player's skills.
 
 local Module = {}
 
@@ -20,9 +27,12 @@ local function applyClass(player: Player)
 		return
 	end
 
-	humanoid.MaxHealth = info.MaxHealth
-	humanoid.Health = info.MaxHealth
-	humanoid.WalkSpeed = info.WalkSpeed
+	local maxHealth = info.MaxHealth * (1 + LevelSharedService:GetBonus(player, "MaxHealth"))
+	-- Keeps the same share of health when a skill raises the maximum mid-fight.
+	local healthShare = if humanoid.MaxHealth > 0 then humanoid.Health / humanoid.MaxHealth else 1
+	humanoid.MaxHealth = maxHealth
+	humanoid.Health = maxHealth * healthShare
+	humanoid.WalkSpeed = info.WalkSpeed * (1 + LevelSharedService:GetBonus(player, "WalkSpeed"))
 end
 
 local watched: { [Player]: true? } = {}
@@ -45,6 +55,7 @@ function Module:Init()
 		watched[player] = nil
 	end)
 	ClassServerService.ClassChanged:Connect(applyClass)
+	LevelServerService.BonusesChanged:Connect(applyClass)
 end
 
 function Module:Start()
